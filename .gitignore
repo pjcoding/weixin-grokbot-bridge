@@ -35,3 +35,20 @@ docs/cloud-*.json
 
 __pycache__/
 *.pyc
+
+# Additional local credentials and diagnostic artifacts
+.envrc
+*.local.json
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.har
+logs/
+credentials.json
+service-account*.json
+*.secret
+*.secrets
