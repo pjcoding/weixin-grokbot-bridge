@@ -1,0 +1,23 @@
+# Copy this file to .dev.vars for local development. Never commit .dev.vars.
+# In production, set these values in the Cloudflare dashboard (Workers & Pages ->
+# your Worker -> Settings -> Variables and Secrets), not in this file.
+
+# Admin / MCP bearer token. Generate with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+# The placeholder below is intentionally too short to authenticate.
+BRIDGE_TOKEN=replace-me
+
+# Worker origin. Local development:
+APP_ORIGIN=http://localhost:8787
+# Production example: https://weixin-grokbot-bridge.YOUR-SUBDOMAIN.workers.dev
+
+# Optional Grok Bot wake-up webhook. Both must be set to enable it.
+# GROK_WEBHOOK_URL must be https://. GROK_WEBHOOK_SECRET is the signing secret used
+# for the X-Grok-Signature HMAC-SHA256 header; it is never sent in clear text.
+GROK_WEBHOOK_URL=
+GROK_WEBHOOK_SECRET=replace-with-your-webhook-signing-secret
+
+# Legacy OpenAI MCP Events settings from the upstream project (not used by Grok Bot).
+OAUTH_REDIRECT_URIS=https://chatgpt.com/connector_platform_oauth_redirect
+EVENTS_DISCOVERY_ENABLED=false
+CALLBACK_HOSTS=
