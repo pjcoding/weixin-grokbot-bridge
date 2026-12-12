@@ -1,9 +1,11 @@
 # weixin-grokbot-bridge
 
+![License](https://img.shields.io/badge/License-MIT-green) ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933) ![Grok Bot](https://img.shields.io/badge/Grok-Bot-black) ![WeChat](https://img.shields.io/badge/WeChat-07C160) ![GitHub Stars](https://img.shields.io/github/stars/pjcoding/weixin-grokbot-bridge)
+
 把 **Grok Bot** 接进**微信**：在微信里直接给 Grok Bot 发消息，它自动被唤醒、处理，再把回复发回微信。
 
 - **零服务器**：不需要 VPS、不需要电脑 24 小时开机、不需要本地常驻程序，也不需要模型 API Key。
-- **跑在 Cloudflare Workers 免费版**：只用 2 个 SQLite Durable Objects，不依赖 D1 / KV / R2 / Queue / Cron。
+- **桥接服务可运行在 Cloudflare Workers 免费版**：只用 2 个 SQLite Durable Objects，不依赖 D1 / KV / R2 / Queue / Cron。
 - **双向文字、图片、文件**：微信 ↔ Grok Bot 都能收发文字、图片和文件。
 - **消息驱动自动唤醒**：微信收到你本人的消息后，Worker 通过签名 Webhook 通知 Grok Bot，无需定时轮询 Grok Bot。
 - **主动推送**：`wechat_push` 可把定时任务结果、提醒等主动发到你的微信（受微信协议窗口限制，见下文）。
@@ -11,6 +13,10 @@
 > 本项目是**衍生项目**，不是从零原创。核心桥接框架来自 [devinqiu888/weixin-agent-bridge](https://github.com/devinqiu888/weixin-agent-bridge)（MIT）；双向图片/文件与主动推送来自该项目面向 ChatGPT Dot 的社区修改版，本仓库再加入 Grok Bot 适配。详见 [原作者与参考项目致谢](#原作者与参考项目致谢)。
 
 ---
+
+**费用说明：** 桥接部署可在 Cloudflare 免费额度内运行；Grok Bot 自身的订阅或使用费用不包含在内。实际用量请以 Cloudflare 后台为准。
+
+**快速入口：** [中文部署指南](DEPLOY_GROKBOT.md) · [安全说明](docs/SECURITY.md) · [反馈问题](https://github.com/pjcoding/weixin-grokbot-bridge/issues)
 
 ## 目录
 
@@ -24,6 +30,7 @@
 - [原作者与参考项目致谢](#原作者与参考项目致谢)
 - [本仓库新增与改造内容](#本仓库新增与改造内容)
 - [安全与隐私](#安全与隐私)
+- [开发与测试](#开发与测试)
 - [许可证](#许可证)
 
 ## 系统架构
@@ -69,7 +76,7 @@ flowchart LR
 **第 1 步：获取代码并安装依赖**
 
 ```bash
-git clone https://github.com/<你的用户名>/weixin-grokbot-bridge.git
+git clone https://github.com/pjcoding/weixin-grokbot-bridge.git
 cd weixin-grokbot-bridge
 npm ci
 ```
@@ -95,7 +102,7 @@ Windows PowerShell 5.1 不支持 `&&`，请逐条执行。部署完成后记下 
 3. 把该触发器的 Webhook 地址填入 `GROK_WEBHOOK_URL`；签名密钥填入 `GROK_WEBHOOK_SECRET`（须与触发器上注册的密钥一致）。
 4. 自测：`curl -X POST https://<你的 Worker 域名>/admin/test-webhook -H "Authorization: Bearer <BRIDGE_TOKEN>"`，返回 `ok: true` 即连通。
 
-更详细的分步说明、截图级操作位置和排错见 **[DEPLOY_GROKBOT.md](DEPLOY_GROKBOT.md)**。
+更详细的分步说明、操作位置和排错见 **[DEPLOY_GROKBOT.md](DEPLOY_GROKBOT.md)**。
 
 ## 环境变量与 Secrets
 
@@ -147,6 +154,7 @@ npx wrangler secret put GROK_WEBHOOK_SECRET
 - **需要确认卡片的操作**：输入密钥、连接器授权、高风险操作审批等需要在 Grok Bot 网页或 App 中点击确认卡片，微信里无法完成。
 - **免费版额度**：Durable Object 会全天轮询微信，估算占用 Free 套餐每日 Durable Objects 时长额度的大部分，请留意用量。
 - **单账号**：每个部署只绑定一个微信账号。
+- **会话上下文**：Webhook Routine 的运行上下文取决于 Grok Bot 的实际触发器配置，不保证与原有聊天会话共享上下文。
 - **原型性质**：未做生产级安全审计；真实微信上的图片收发请部署后自行实测。
 
 ## 原作者与参考项目致谢
@@ -178,7 +186,7 @@ npx wrangler secret put GROK_WEBHOOK_SECRET
 
 - 所有密钥（`BRIDGE_TOKEN`、`GROK_WEBHOOK_URL`、`GROK_WEBHOOK_SECRET`）只通过 Cloudflare Secrets 或本地 `.dev.vars` 配置，**不要写进源码、配置文件或提交到仓库**。
 - 微信机器人令牌和消息保存在你自己的 Durable Object 中。更多说明见 [docs/SECURITY.md](docs/SECURITY.md)。
-- 提交前请用 `git status` 检查，确认没有 `.dev.vars`、`.wrangler/`、`node_modules/` 或包含个人信息的文件。
+- 提交前请用 `git status --short` 和 `git diff --cached` 检查，确认没有 `.dev.vars`、`.wrangler/`、`node_modules/` 或包含个人信息的文件。`.gitignore` 不会清除已经被 Git 跟踪的文件或历史提交中的凭证；如果曾经泄露，请立即轮换相关密钥，并清理历史。不要公开包含登录二维码、聊天内容、认证头或完整 Webhook 地址的日志和截图。
 
 ## 开发与测试
 
