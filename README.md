@@ -1,5 +1,11 @@
 # weixin-grokbot-bridge
 
+![WeChat × Grok Bot — Cloudflare Workers](docs/banner.svg)
+
+[![Follow on X](https://img.shields.io/badge/Follow%20on%20X-%40JunPan712009-000000?logo=x&logoColor=white)](https://x.com/JunPan712009)
+
+**关注项目维护者：** [@JunPan712009](https://x.com/JunPan712009) · 分享 AI 工具、开源项目和部署实践。
+
 ![License](https://img.shields.io/badge/License-MIT-green) ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933) ![Grok Bot](https://img.shields.io/badge/Grok-Bot-black) ![WeChat](https://img.shields.io/badge/WeChat-07C160) ![GitHub Stars](https://img.shields.io/github/stars/pjcoding/weixin-grokbot-bridge)
 
 把 **Grok Bot** 接进**微信**：在微信里直接给 Grok Bot 发消息，它自动被唤醒、处理，再把回复发回微信。
