@@ -32,3 +32,6 @@ Thumbs.db
 
 # Ad-hoc cloud diagnostics
 docs/cloud-*.json
+
+__pycache__/
+*.pyc
