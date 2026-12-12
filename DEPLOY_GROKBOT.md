@@ -8,12 +8,12 @@
 
 - Cloudflare 账号（Free 即可）。
 - 微信里已开通 **ClawBot** 插件（本桥接就是绑定这个机器人；不是公众号、企业微信）。
-- Node.js 20+（仅本地命令行部署需要）。
+- Node.js 22+（仅本地命令行部署需要）。
 - Grok Bot 中已创建好 Webhook 触发器路由（Routine「微信消息接入」），并从它的面板复制出 **Webhook URL** 和 **发送密钥（Secret）**。这两项只填进 Cloudflare，**不要发给任何人、不要写进文件**。
 
 ## 1. 需要部署的文件
 
-整个工程目录（压缩包解压后的根目录），关键文件：
+整个工程目录（Git 克隆或压缩包解压后的根目录），关键文件：
 
 | 路径 | 作用 |
 |---|---|
@@ -24,7 +24,7 @@
 | `src/mcp.ts` 等 | MCP 工具实现 |
 | `package.json` / `package-lock.json` | 依赖（`qrcode`、`wrangler` 等） |
 
-不要上传：`node_modules`、`.wrangler`、`.dev.vars`（压缩包里本来就没有）。
+不要上传：`node_modules`、`.wrangler`、`.dev.vars`，以及任何真实凭证或私人诊断日志。
 
 ## 2. 生成管理令牌 BRIDGE_TOKEN
 
@@ -40,7 +40,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ### 方式 A：本地命令行（最直接）
 
-```
+```bash
+git clone https://github.com/pjcoding/weixin-grokbot-bridge.git
 cd weixin-grokbot-bridge
 npm ci
 npx wrangler login          # 浏览器里授权你的 Cloudflare 账号
@@ -154,7 +155,7 @@ Invoke-RestMethod -Method Post -Uri https://<你的 Worker 域名>/admin/test-we
 - **主动推送 `wechat_push`**：只能发给绑定的主人，使用你最近一条微信消息的会话凭据，约 24 小时内有效，且每条入站消息后可主动发的条数有限（社区实测约 10 条）。超限或过期时返回结构化错误：`reason: rate_limited | window_closed`（`ret=-2`）或 `session_expired`（需重新扫码）。解决办法是在微信里给 ClawBot 发一句话。没有自动保活提醒。
 - **Free 套餐余量**：本桥接靠 Durable Object 全天长轮询微信，按 128MB 估算约占 Free 每日时长额度（13,000 GB-s）的八成；超额后当天请求会报错而不会扣费。需要观察，不够时可升级到 Workers Paid。
 - 图片/文件加解密使用 `nodejs_compat` 的 `node:crypto`（AES-128-ECB）。测试在 Miniflare/workerd 中通过，但**需要你部署后用真实微信实测**一次收图和发图。
-- 每个 Routine 触发都是一次独立运行，看不到你和 Grok Bot 的聊天上下文。
+- Webhook Routine 的运行上下文取决于 Grok Bot 的触发器配置，不保证与原有聊天会话共享上下文。
 - 本工程是实验性个人自托管，未做生产级安全审计。
 
 ## 11. 本地测试
